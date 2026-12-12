@@ -1,0 +1,30 @@
+# Episodes and derived media never belong in git
+_smoke/
+src/
+build/
+chk/
+vo/
+short/
+*.mp4
+*.wav
+*.m4a
+*.srt
+*.ass
+cover_*.png
+*_1080p.mp4
+*.log
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+dist/
+build_pkg/
+*.egg-info/
+
+# Editor / OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

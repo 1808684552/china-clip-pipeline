@@ -1,0 +1,168 @@
+# Minimal but complete episode manifest.
+#
+# Copy this file, point `sources` at your own footage, and edit the numbers.
+# Nothing here is rendered from a hard-coded path: every value below is data.
+#
+#   ccp assets examples/ep-demo.yaml     # corner bug, cards, end card
+#   ccp inspect examples/ep-demo.yaml    # what the sources actually are
+#   ccp build  examples/ep-demo.yaml     # cut -> concat -> mix -> captions
+
+slug: ep-demo
+title: "Two Yuan a Ride — The Price of a Bus Ticket"
+width: 1920
+height: 1080
+fps: 25
+endcard_seconds: 4.0
+
+# Applied to every segment, after the normalising scale/crop.
+grade: "eq=contrast=1.05:brightness=-0.008:saturation=0.95"
+
+branding:
+  line1: REAL CHINA
+  line2: THE PRICE OF THINGS
+  line3: DEAR TRAVELER
+  ink:   [240, 237, 230, 240]
+  gold:  [196, 172, 120, 235]
+  dim:   [214, 210, 202, 225]
+  grey:  [150, 146, 140, 220]
+
+mix:
+  bed_volume: 0.12     # source audio sits under the narration
+  vo_weight: 2.4
+  loudnorm: "I=-14:TP=-1.5:LRA=11"
+
+# ------------------------------------------------------------------ sources
+# `url` is optional: if present, `ccp download` pulls it with yt-dlp.
+# `author` / `license` are not decoration — `ccp publish` prints every source
+# that has no licence and asks you not to publish that cut.
+sources:
+  bus:
+    file: src/bus.mp4
+    author: ""
+    license: "own work"
+  street:
+    file: src/street.mp4
+    author: ""
+    license: "own work"
+
+# Per-source clean-up, applied before the generic normalisation.
+# This is where you cut letterbox bars or a burned-in caption band out of frame.
+custom_vf:
+  street: "crop=1920:860:0:40,scale=-2:1080,crop=1920:1080:(iw-1920)/2:0,"
+
+# ------------------------------------------------------------------ edit
+# src / ss / dur per shot. `card` + `card_at` pins a data card over the frame
+# from card_delay seconds until card_tail seconds before the shot ends.
+edl:
+  - {src: bus,    ss: 4.0,  dur: 2.5}
+  - {src: street, ss: 12.0, dur: 4.0, card: card_compare.png, card_at: [860, 560]}
+  - {src: bus,    ss: 22.0, dur: 3.5}
+
+# ------------------------------------------------------------------ script
+# One line per spoken paragraph. `vo` is the wav you produced for it;
+# `url` lets `ccp voice` fetch it for you.
+lines:
+  - id: L1
+    start: 1.0
+    text: "A bus ticket in a Chinese city costs two yuan. About twenty-eight cents. The taxi outside the station starts at twenty-six."
+    vo: vo/L1.wav
+  - id: L2
+    start: 4.5
+    text: "Over a month, that is sixty yuan commuting, or seven hundred and eighty by taxi. The bus is still full."
+    vo: vo/L2.wav
+  - id: L3
+    start: 8.0
+    text: "So the fare is not the price of the ride. It is the part of the ride the city decided to pay for."
+    vo: vo/L3.wav
+
+subtitles:
+  font: Georgia
+  size: 16
+  margin_v: 18
+  max_chars: 62
+
+# ------------------------------------------------------------------ cards
+# type: stat | bars | columns | lines
+cards:
+  - name: card_compare.png
+    type: bars
+    title: "YUAN, ONE MONTH OF COMMUTING"
+    rows:
+      - {label: BUS,  value: "60",  ratio: 0.08, highlight: true,  note: "2 yuan, twice a day"}
+      - {label: TAXI, value: "780", ratio: 1.00, highlight: false, note: "26 yuan, twice a day"}
+    footnote: "the fare is not the cost of the ride"
+
+  - name: card_fare.png
+    type: stat
+    w: 680
+    h: 340
+    small: "ONE FARE, ONE RIDE"
+    big: "¥2"
+    note: "about $0.28"
+
+  - name: card_years.png
+    type: columns
+    w: 1000
+    h: 560
+    title: "FARE, LAST SIXTEEN YEARS"
+    subtitle: "unchanged since 2010"
+    baseline: 330
+    unit: "yuan per ride"
+    bars:
+      - {label: "2010", value: "2",  amount: 2}
+      - {label: "2018", value: "2",  amount: 2}
+      - {label: "2026", value: "2",  amount: 2, highlight: true}
+
+  - name: card_ratio.png
+    type: lines
+    w: 820
+    h: 380
+    title: "COST RECOVERY FROM THE FARE"
+    big: "0.41"
+    rows:
+      - "the rest comes from the city budget"
+      - "and from the fleet being replaced late"
+    rule: true
+    footnote: "cheap is a decision, not a discount"
+
+# ------------------------------------------------------------------ cover
+# A frame from your own cut plus type. No episode numbers, ever.
+cover:
+  source: bus
+  ss: 6.0
+  width: 1280
+  height: 720
+  big: "¥2"
+  kicker: "ONE BUS RIDE"
+  sub1: "the same trip by taxi:"
+  sub2: "¥26"
+  footer: "REAL CHINA  ·  THE PRICE OF THINGS"
+
+# ------------------------------------------------------------------ vertical cut
+# Square picture centred, type above and below. 1080x1920.
+shorts:
+  size: [1080, 1920]
+  square_y: 470
+  kicker: "THE PRICE OF THINGS"
+  title_lines: ["WHY IS THE BUS", "SO CHEAP?"]
+  end_seconds: 3.5
+  vo:
+    - {id: T1, start: 0.6, path: vo/short/T1.wav}
+    - {id: T2, start: 5.0, path: vo/short/T2.wav}
+  beats:
+    - {src: bus,    ss: 6.0,  start: 0.0,  end: 5.0,  big: "¥2",  caption: "ONE BUS RIDE"}
+    - {src: street, ss: 12.0, start: 5.0,  end: 11.0, big: "¥26", caption: "THE SAME RIDE, BY TAXI",
+       vf: "crop=1920:860:0:40,scale=-2:1080,crop=1920:1080:(iw-1920)/2:0,"}
+
+# ------------------------------------------------------------------ upload sheet
+publish:
+  title: "¥2 a Ride — Why Is the Bus So Cheap?"
+  visibility: private          # private | unlisted | public
+  tags: ["china bus fare", "cost of living china", "real china", "public transport"]
+  description: |
+    Two yuan for a bus ride, twenty-six for the same trip by taxi. One of those
+    numbers is the price. The other is a decision.
+  chapters:
+    - ["0:00", "One fare"]
+    - ["0:04", "One month"]
+    - ["0:08", "Who covers the gap"]

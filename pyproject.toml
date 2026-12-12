@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "china-clip-pipeline"
+version = "0.1.0"
+description = "Turn raw Chinese-language source footage into an English-narrated episode: download, cut, caption, mix, cover, and prepare the upload."
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+authors = [{ name = "Ding Xiaoding" }]
+keywords = ["ffmpeg", "documentary", "pipeline", "shorts", "subtitles", "yt-dlp"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "License :: OSI Approved :: MIT License",
+    "Topic :: Multimedia :: Video",
+]
+dependencies = [
+    "yt-dlp>=2025.9.0",
+    "Pillow>=10.0",
+    "PyYAML>=6.0",
+]
+
+[project.scripts]
+ccp = "ccp.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["ccp*"]

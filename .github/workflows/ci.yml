@@ -1,0 +1,24 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: ffmpeg + fonts
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg fonts-dejavu-core
+      - name: deps
+        run: pip install -r requirements.txt
+      - name: byte-compile
+        run: python -m compileall -q ccp
+      - name: doctor
+        run: python -m ccp.cli doctor
+      - name: stills render from a manifest
+        run: python -m ccp.cli assets examples/ep-demo.yaml
