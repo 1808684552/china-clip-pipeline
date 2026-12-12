@@ -1,5 +1,7 @@
 # china-clip-pipeline
 
+**English** · [中文](README.zh-CN.md)
+
 **Source footage in. Finished English episode out.**
 
 A small, declarative toolchain for making English-narrated documentary shorts out

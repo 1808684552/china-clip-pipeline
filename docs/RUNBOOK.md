@@ -1,5 +1,7 @@
 # Runbook — one episode, start to finish
 
+**English** · [中文](RUNBOOK.zh-CN.md)
+
 The order below is the order the code expects, not a suggestion. Each step leaves
 behind something the next step reads.
 

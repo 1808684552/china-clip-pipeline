@@ -1,5 +1,7 @@
 # Uploading, without handing your password to a script
 
+**English** · [中文](BROWSER-UPLOAD.zh-CN.md)
+
 This repo stops at a sheet of text. That is on purpose: upload automation rots
 faster than any other part of a pipeline, and the failure mode — a half-filled
 form, a video left private by accident — is expensive.

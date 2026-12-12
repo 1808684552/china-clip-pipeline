@@ -1,5 +1,7 @@
 # Compliance
 
+**English** · [中文](COMPLIANCE.zh-CN.md)
+
 This toolchain moves footage from one place to another and makes a new film out of
 it. That is the part that needs thinking about, not the ffmpeg.
 
