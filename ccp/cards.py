@@ -309,7 +309,14 @@ def cover(ep: Episode) -> str:
     ss = float(spec.get("ss", 0))
     frame_png = os.path.join(ep.build, "cover_frame.png")
     os.makedirs(ep.build, exist_ok=True)
-    ff.run(["-ss", str(ss), "-i", src_path, "-frames:v", "1", frame_png], label="cover frame")
+    args = ["-ss", str(ss), "-i", src_path]
+    clean = (ep.custom_vf or {}).get(src_alias)
+    if clean:
+        # Same clean-up the cut applies: burned-in captions and channel handles
+        # must not reappear on the thumbnail.
+        args += ["-vf", clean]
+    args += ["-frames:v", "1", frame_png]
+    ff.run(args, label="cover frame")
 
     w, h = int(spec.get("width", 1280)), int(spec.get("height", 720))
     im = Image.open(frame_png).convert("RGB").resize((w, h), Image.LANCZOS)

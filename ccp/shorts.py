@@ -65,7 +65,10 @@ def build(ep, force: bool = False, dry_run: bool = False) -> str:
         )
 
         src = ep.source_path(beat["src"])
-        vf = beat.get("vf", "")
+        # Prefer an explicit per-beat vf; otherwise inherit the source's
+        # custom_vf so shorts get the same watermark/burn-in cleanup as the
+        # main timeline instead of pulling raw frames.
+        vf = beat.get("vf", "") or (ep.custom_vf or {}).get(beat["src"], "")
         chain = (
             vf
             + f"scale={w}:{sq_y}:force_original_aspect_ratio=increase,"
