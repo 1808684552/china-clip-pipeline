@@ -125,31 +125,34 @@ def _card_bars(spec: dict, pal: Palette) -> Image.Image:
     rows = spec.get("rows") or []
     w = int(spec.get("w", 1020))
     row_h = int(spec.get("row_h", 128))
-    h = int(spec.get("h", 120 + row_h * len(rows)))
+    h = int(spec.get("h", 140 + row_h * len(rows)))
     img, d = _panel(w, h, pal, spec.get("alpha", 182))
     _spaced(d, (46, 22), spec.get("title", ""), font(26, True), pal.gold, 1.4)
 
-    label_w = int(spec.get("label_w", 250))
+    label_w = int(spec.get("label_w", 400))
+    value_w = int(spec.get("value_w", 250))
     bar_x = label_w
-    bar_w = w - bar_x - int(spec.get("value_w", 180))
+    bar_w = w - bar_x - value_w
     y = int(spec.get("top", 88))
     for row in rows:
         hot = bool(row.get("highlight"))
-        d.text((46, y + 2), row.get("label", ""), font=font(30), fill=pal.gold if hot else pal.ink)
+        lab = _fit(d, str(row.get("label", "")), 26, hot, label_w - 30)
+        d.text((46, y + 12), str(row.get("label", "")), font=lab,
+               fill=pal.gold if hot else pal.ink)
         bw = max(6, int(bar_w * float(row.get("ratio", 1.0))))
         d.rectangle(
             [bar_x, y + 8, bar_x + bw, y + 44],
             fill=pal.gold if hot else pal.grey,
         )
         val = str(row.get("value", ""))
-        fv = _fit(d, val, 46, True, int(spec.get("value_w", 180)) - 20)
-        d.text((w - 56, y - 6), val, font=fv, fill=pal.gold if hot else pal.ink, anchor="ra")
+        fv = _fit(d, val, 44, True, value_w - 16)
+        d.text((w - 40, y - 4), val, font=fv, fill=pal.gold if hot else pal.ink, anchor="ra")
         if row.get("note"):
             d.text((bar_x, y + 52), row["note"], font=font(24), fill=pal.grey)
         y += row_h
 
     if spec.get("footnote"):
-        d.text((46, h - 48), spec["footnote"], font=font(28), fill=pal.dim)
+        d.text((46, h - 40), spec["footnote"], font=font(26), fill=pal.dim)
     return img
 
 
@@ -218,11 +221,69 @@ def _card_lines(spec: dict, pal: Palette) -> Image.Image:
     return img
 
 
+def _card_table(spec: dict, pal: Palette) -> Image.Image:
+    w = int(spec.get("w", 1180))
+    cols = spec.get("columns") or [{"label": ""}]
+    rows = spec.get("rows") or []
+    row_h = int(spec.get("row_h", 64))
+    head_h = int(spec.get("head_h", 56))
+    pad = int(spec.get("pad", 46))
+    foot_h = 78 if spec.get("footnote") else 14
+    h = int(spec.get("h", 104 + head_h + row_h * len(rows) + foot_h))
+    img, d = _panel(w, h, pal, spec.get("alpha", 192))
+    _spaced(d, (pad, 26), spec.get("title", ""), font(26, True), pal.gold, 1.2)
+
+    span = w - pad * 2
+    ratios = [float(c.get("w", 1)) or 1 for c in cols]
+    total = sum(ratios)
+    cw = [int(span * r / total) for r in ratios]
+    xs, x = [], pad
+    for c in cw:
+        xs.append(x)
+        x += c
+
+    top = 92
+
+    def _ax(ci, align):
+        if align == "r":
+            return xs[ci] + cw[ci] - 8
+        if align == "m":
+            return xs[ci] + cw[ci] // 2
+        return xs[ci]
+
+    for ci, c in enumerate(cols):
+        al = c.get("align", "l")
+        d.text((_ax(ci, al), top), str(c.get("label", "")), font=font(24, True),
+               fill=pal.grey, anchor={"l": "la", "r": "ra", "m": "ma"}[al])
+    d.line([(pad, top + head_h - 16), (w - pad, top + head_h - 16)], fill=pal.grey[:3] + (200,), width=2)
+
+    y = top + head_h
+    hi = set(spec.get("highlight") or [])
+    accent = int(spec.get("accent_col", 0))
+    base_size = int(spec.get("size", 30))
+    for ri, row in enumerate(rows):
+        if ri in hi:
+            d.rectangle([pad - 16, y - 4, w - pad, y + row_h - 10], fill=pal.gold[:3] + (26,))
+            d.rectangle([pad - 16, y - 4, pad - 10, y + row_h - 10], fill=pal.gold[:3] + (205,))
+        for ci in range(min(len(row), len(cols))):
+            al = cols[ci].get("align", "l")
+            f = _fit(d, str(row[ci]), base_size, ci == 0, cw[ci] - 22)
+            fill = pal.gold if (ri in hi and ci == accent) else pal.ink
+            d.text((_ax(ci, al), y + 10), str(row[ci]), font=f, fill=fill,
+                   anchor={"l": "la", "r": "ra", "m": "ma"}[al])
+        y += row_h
+
+    if spec.get("footnote"):
+        d.text((pad, h - 46), spec["footnote"], font=font(24), fill=pal.dim)
+    return img
+
+
 CARD_TYPES = {
     "stat": _card_stat,
     "bars": _card_bars,
     "columns": _card_columns,
     "lines": _card_lines,
+    "table": _card_table,
 }
 
 
